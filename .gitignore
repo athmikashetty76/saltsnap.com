@@ -5,3 +5,7 @@ node_modules/
 *.tsbuildinfo
 edit-snap/
 edit-snap.zip
+.next-preview/
+coverage/
+*.log
+.vercel/

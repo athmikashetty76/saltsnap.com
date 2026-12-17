@@ -6,10 +6,10 @@ import {getArticles,getFeatured} from '@/lib/wordpress';
 import {desks} from '@/lib/editorial';
 import {Story} from '@/components/Story';
 export const revalidate=300;
-export async function generateMetadata({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string}>}):Promise<Metadata>{const p=await searchParams;const category=typeof p.category==='string'&&/^\d+$/.test(p.category)?p.category:'';const page=Math.min(10000,Math.max(1,parseInt(p.page||'1',10)||1));const search=typeof p.q==='string'?p.q.trim().slice(0,120):'';const query=new URLSearchParams();if(category)query.set('category',category);if(page>1)query.set('page',String(page));if(search)query.set('q',search);const name=desks.find(c=>String(c.id)===category)?.name;return {title:search?`Search: ${search}`:name?`${name}${page>1?` — Page ${page}`:''}`:page>1?`Latest stories — Page ${page}`:undefined,alternates:{canonical:`/${query.size?'?'+query:''}`},robots:search?{index:false,follow:true}:undefined};}
+export async function generateMetadata({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string}>}):Promise<Metadata>{const p=await searchParams;const category=typeof p.category==='string'&&desks.some(d=>String(d.id)===p.category)?p.category:'';const page=Math.min(10000,Math.max(1,parseInt(p.page||'1',10)||1));const search=typeof p.q==='string'?p.q.trim().slice(0,120):'';const query=new URLSearchParams();if(category)query.set('category',category);if(page>1)query.set('page',String(page));if(search)query.set('q',search);const name=desks.find(c=>String(c.id)===category)?.name;return {title:search?`Search: ${search}`:name?`${name}${page>1?` — Page ${page}`:''}`:page>1?`Latest stories — Page ${page}`:undefined,alternates:{canonical:`/${query.size?'?'+query:''}`},robots:search?{index:false,follow:true}:undefined};}
 export default async function Home({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string}>}){
  const p=await searchParams;
- const category=typeof p.category==='string'&&/^\d+$/.test(p.category)?p.category:'';
+ const category=typeof p.category==='string'&&desks.some(d=>String(d.id)===p.category)?p.category:'';
  const desk=desks.find(d=>String(d.id)===category);
  const categoryName=desk?.name||'Category stories';
  const q=typeof p.q==='string'?p.q.trim().slice(0,120):'';

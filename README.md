@@ -47,3 +47,7 @@ Hostinger Web App, Next.js, Node.js 22.x, npm, `npm run build`, `.next`, `npm st
 
 ## Editorial UI update
 Only category IDs 212, 213, 215, 214, 217 are used in public article listings (including search, sticky posts and author/tag archives). Direct article URLs and the article sitemap retain historical articles. Empty homepage desks are omitted. The homepage starts with Latest stories, followed by Instagram Reels and a compact footer. WordPress menus are not displayed in the footer to prevent unrelated category links.
+
+## Maintenance checks
+
+Run `npm test` for mocked WordPress integration tests. CI runs lint, integration tests, build, typecheck and a production dependency audit. The committed `.env` is intentionally retained for public URL configuration; never place secrets in it. Keep webhook secrets in server environment configuration. Remote image optimization is limited to the approved CMS upload path; other images retain direct loading. Verify optimized images, headers and legacy redirects on the deployed host.

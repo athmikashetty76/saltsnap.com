@@ -13,13 +13,14 @@ function saltsnap_schedule_revalidation() {
 }
 function saltsnap_send_revalidation() {
     if (wp_parse_url(SALTSNAP_REVALIDATE_URL, PHP_URL_SCHEME) !== 'https') { return; }
-    wp_remote_post(SALTSNAP_REVALIDATE_URL, array(
+    $result = wp_remote_post(SALTSNAP_REVALIDATE_URL, array(
         'timeout' => 5,
         'blocking' => false,
         'redirection' => 0,
         'headers' => array('Authorization' => 'Bearer ' . SALTSNAP_REVALIDATE_SECRET, 'Content-Type' => 'application/json'),
         'body' => wp_json_encode(array('source' => 'wordpress')),
     ));
+    if (is_wp_error($result)) { error_log('Saltsnap revalidation dispatch failed: ' . $result->get_error_code()); }
 }
 add_action('wp_after_insert_post', function ($id, $post, $update, $before) {
     if (wp_is_post_revision($id) || wp_is_post_autosave($id)) { return; }
