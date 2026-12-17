@@ -1,0 +1,1 @@
+export default function Loading(){return <section className="route-loading" role="status" aria-label="Loading stories"><div className="loading-line"/><div className="loading-grid">{[1,2,3].map(n=><div className="loading-card" key={n}/>)}</div></section>}

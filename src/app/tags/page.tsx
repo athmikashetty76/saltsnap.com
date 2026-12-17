@@ -1,0 +1,3 @@
+import Link from 'next/link';import {getTags,plainText} from '@/lib/wordpress';import ArchiveNav,{pageNumber} from '@/components/ArchiveNav';
+export const metadata={title:'Topics',alternates:{canonical:'/tags/'}};
+export default async function Tags({searchParams}:{searchParams:Promise<{page?:string}>}){const page=pageNumber((await searchParams).page);const data=await getTags(page).catch(()=>null);return <section className="shelf"><h1>Explore topics.</h1>{data?<><div className="topic-list">{data.items.map(t=><Link key={t.id} href={`/tags/${t.slug}/`}>{plainText(t.name)}</Link>)}</div><ArchiveNav path="/tags/" page={page} pages={data.pages}/></>:<p>Topics temporarily unavailable.</p>}</section>}

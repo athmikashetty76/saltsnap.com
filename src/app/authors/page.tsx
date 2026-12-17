@@ -1,0 +1,3 @@
+import Link from 'next/link';import {getAuthors} from '@/lib/wordpress';import ArchiveNav,{pageNumber} from '@/components/ArchiveNav';
+export const metadata={title:'Authors',alternates:{canonical:'/authors/'}};
+export default async function Authors({searchParams}:{searchParams:Promise<{page?:string}>}){const page=pageNumber((await searchParams).page);const data=await getAuthors(page).catch(()=>null);return <section className="shelf"><h1>Our authors.</h1>{!data?<p>Authors temporarily unavailable.</p>:<><div className="author-list">{data.items.map(a=><Link key={a.id} href={`/authors/${a.id}/`}><h2>{a.name}</h2><p>{a.description}</p></Link>)}</div><ArchiveNav path="/authors/" page={page} pages={data.pages}/></>}</section>}

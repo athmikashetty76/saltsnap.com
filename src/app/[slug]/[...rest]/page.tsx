@@ -1,0 +1,3 @@
+import {getArticle,getPage} from '@/lib/wordpress';import {notFound,permanentRedirect} from 'next/navigation';
+function pathOf(url:string){try{return decodeURIComponent(new URL(url).pathname).replace(/\/+$/,'');}catch{return '';}}
+export default async function LegacyNested({params}:{params:Promise<{slug:string;rest:string[]}>}){const {slug,rest}=await params;const path='/'+[slug,...rest].join('/');const last=rest.at(-1)||'';const article=await getArticle(last);if(article&&pathOf(article.link)===path)permanentRedirect(`/articles/${article.slug}/`);const page=await getPage(last);if(page&&pathOf(page.link)===path)permanentRedirect(`/pages/${page.slug}/`);notFound();}

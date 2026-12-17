@@ -1,0 +1,2 @@
+import {getArticle,getPage} from '@/lib/wordpress';import {sharedPageUrl} from '@/lib/policies';import {notFound,permanentRedirect} from 'next/navigation';
+export default async function Legacy({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const shared=sharedPageUrl(slug);if(shared)permanentRedirect(shared);const a=await getArticle(slug);if(a)permanentRedirect(`/articles/${a.slug}/`);const p=await getPage(slug);if(p)permanentRedirect(`/pages/${p.slug}/`);notFound();}

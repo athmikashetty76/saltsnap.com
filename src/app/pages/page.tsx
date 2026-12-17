@@ -1,0 +1,3 @@
+import Link from 'next/link';import {getPages,plainText} from '@/lib/wordpress';import {sharedPageUrl} from '@/lib/policies';import type {Metadata} from 'next';
+export const metadata:Metadata={title:'Published pages',alternates:{canonical:'/pages/'}};export const dynamic='force-dynamic';
+export default async function Pages(){const pages=await getPages().catch(()=>null);return <section className="shelf"><h1>Published pages</h1>{pages===null?<p>Pages temporarily unavailable.</p>:pages.length===0?<p>No published pages found.</p>:<div className="category-links">{pages.map(p=><Link key={p.id} href={sharedPageUrl(p.slug)||`/pages/${p.slug}/`}>{plainText(p.title.rendered)}</Link>)}</div>}</section>}

@@ -1,0 +1,2 @@
+import {revalidateTag,revalidatePath} from 'next/cache';import {timingSafeEqual} from 'node:crypto';
+export async function POST(req:Request){const secret=process.env.WORDPRESS_REVALIDATE_SECRET;const token=req.headers.get('authorization')||'';const expected=`Bearer ${secret||''}`;if(!secret||Buffer.byteLength(token)!==Buffer.byteLength(expected)||!timingSafeEqual(Buffer.from(token),Buffer.from(expected)))return Response.json({error:'Unauthorized'},{status:401});revalidateTag('wordpress');revalidatePath('/', 'layout');return Response.json({revalidated:true});}

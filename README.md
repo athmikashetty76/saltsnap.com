@@ -1,0 +1,49 @@
+# Saltsnap Editorial — Next.js + WordPress
+
+This archive is only for the editorial frontend (`saltsnap.com`), not the deployed About website. The CMS remains `articles.saltsnap.com`. The original public site is unchanged until cutover.
+
+## Run locally
+
+- Node.js 22, `npm ci`
+- Copy `.env.example` to `.env.local`. Keep `WORDPRESS_URL=https://articles.saltsnap.com` and `NEXT_PUBLIC_SITE_URL=https://saltsnap.com`.
+- `npm run dev -- --port 3001`
+- `npm run typecheck`, `npm run lint`, `npm run build`
+- `node scripts/audit-wordpress.mjs` before replacing the original WordPress site. This read-only audit compares IDs/slugs and tests endpoints. A failed request is not proof that a route or record is missing.
+
+## Public integrations
+
+Posts, slug detail, category archive, search, pagination, embedded media/terms/authors, direct featured media fallback, published pages, tag archive, public WordPress user author profile and article archive, sticky featured posts, related posts, approved comments (read-only with pagination), public media gallery, XML sitemap, optional public navigation menu, and optional Yoast JSON metadata with generated metadata fallback. WordPress administrators continue to manage content, moderate comments and upload media in the CMS. Plugin-specific guest author profiles and Rank Math fields are not assumed to be available; verify the live REST registry before adding those plugin-specific mappings. Guest/multiple-author names are displayed without linking to an unrelated WordPress account. No write API or administrative credential is exposed.
+
+The existing editorial masthead and Reel shelf remain intact. Official policies, About, Contact and Advertise links go to `about.saltsnap.com`; known shared page aliases redirect there to avoid maintaining duplicate content. Other legacy published WordPress pages remain accessible in `/pages/`. Those CMS pages retain noindex until their content is reviewed for duplicates.
+
+## Optional publishing webhook
+
+The five-minute cache works without a webhook. To refresh after publication:
+
+1. Generate a long random secret locally (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). Set `WORDPRESS_REVALIDATE_SECRET` in the editorial server environment, never under NEXT_PUBLIC_ or in committed files.
+2. After staging/cutover, install `wordpress-integration/saltsnap-revalidate.php` as a must-use plugin at `wp-content/mu-plugins/saltsnap-revalidate.php` on **articles.saltsnap.com only**. Back up the CMS before modifying it.
+3. Add the following constants privately in that CMS's `wp-config.php`, before the stop-editing line. The URL must be the actual running editorial frontend (use staging while testing, production after cutover):
+
+```php
+define('SALTSNAP_REVALIDATE_URL', 'https://saltsnap.com/api/revalidate/');
+define('SALTSNAP_REVALIDATE_SECRET', 'REPLACE_WITH_YOUR_RANDOM_SECRET');
+```
+
+4. Verify an authorized POST to `/api/revalidate/` returns JSON `{"revalidated":true}` and an unauthorized POST returns HTTP 401. Publish/update a test article and check the frontend updates. The plugin sends a non-blocking request; it does not guarantee delivery. Five-minute cache expiry is the fallback.
+
+## Optional WordPress menu
+
+Set `WORDPRESS_MENU_ID` only after verifying anonymous GET `/wp-json/wp/v2/menu-items?menus=ID` succeeds on the CMS. WordPress core menu endpoints may be permission-protected. The frontend falls back to its existing navigation on error; no admin credentials are needed. Only HTTPS Saltsnap-domain links are accepted. The official policy links always remain in the footer.
+
+## Cutover checklist
+
+- Compare all original and copied records and sync any new/changed posts before switching DNS. Verify media files, users, plugin data and admin login separately.
+- Test old root-level article slugs and exact nested CMS permalink paths against the new site. Known shared corporate page aliases redirect to About. Old `/wp-content/uploads/` is redirected to the CMS; old REST/admin paths have temporary redirects. Test legacy external API clients (cross-origin redirects may affect authentication or CORS), query-string WordPress permalinks, and historical changed slugs; not all historical redirect patterns can be inferred from the source.
+- Confirm canonical URLs, sitemap, robots, mobile performance, links and structured data after the full production build. Use correct live/staging indexing controls before launch. Keep the original site and a fresh database/file backup until verification passes.
+
+## Build settings
+
+Hostinger Web App, Next.js, Node.js 22.x, npm, `npm run build`, `.next`, `npm start` where requested. No SMTP settings are needed by this editorial project. No `.env.local`, build output, dependency folders or credentials are included.
+
+## Editorial UI update
+Only category IDs 212, 213, 215, 214, 217 are used in public article listings (including search, sticky posts and author/tag archives). Direct article URLs and the article sitemap retain historical articles. Empty homepage desks are omitted. The homepage starts with Latest stories, followed by Instagram Reels and a compact footer. WordPress menus are not displayed in the footer to prevent unrelated category links.
