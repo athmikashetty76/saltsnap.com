@@ -2,6 +2,8 @@ export const desks = [{id:212,name:'Business & Startups',slug:'business-startups
 export const historicalDesks = [{id:118,name:'Entertainment',slug:'entertainment'},{id:5,name:'Food',slug:'food'},{id:2,name:'Lifestyle',slug:'lifestyle'},{id:117,name:'Travel',slug:'travel'},{id:216,name:'Food & Hospitality',slug:'food-hospitality'},{id:1,name:'Blog',slug:'blog'}];
 export const publicCategories=[...desks,...historicalDesks];
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://saltsnap.com').replace(/\/$/,'');
+export const siteDescription = 'Fresh perspectives on business, startups, founders, technology and AI, marketing, branding and real estate.';
+export const homeTitle = 'SaltSnap — Business, Innovation & Ideas';
 export const editorialCategoryIds = desks.map(d=>d.id).join(',');
 export function resolveDesks(){return desks;}
 export function categoryBySlug(slug:string){return publicCategories.find(c=>c.slug===slug);}
