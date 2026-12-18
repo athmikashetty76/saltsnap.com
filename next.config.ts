@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
+import {resolveWordPressUrl} from './src/lib/cms-origin';
 
-const cms = (process.env.WORDPRESS_URL || "https://articles.saltsnap.com").replace(/\/+$/, "");
+const cms=resolveWordPressUrl();
 const nextConfig: NextConfig = {
   // Node.js server by default; local preview uses a separate build directory.
   ...(process.env.SALTSNAP_SERVER_PREVIEW === "1" ? { distDir: ".next-preview" } : {}),
