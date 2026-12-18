@@ -74,3 +74,5 @@
 
 /* Contain responsive Next.js fill images within the existing editorial crop. */
 .story-image { position: relative; }
+
+.feed-notice{font-size:.875rem;margin:1rem 0;color:inherit;opacity:.85;line-height:1.5}.feed-notice a{text-decoration:underline;text-underline-offset:3px}
