@@ -6,6 +6,7 @@ import ReelShelf from '@/components/ReelShelf';
 import {getArticles,getFeatured,selectLead,type Article} from '@/lib/wordpress';
 import {desks} from '@/lib/editorial';
 import {Story} from '@/components/Story';
+import {FeaturedBanner} from '@/components/FeaturedBanner';
 export const revalidate=300;
 export async function generateMetadata({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string;all?:string}>}):Promise<Metadata>{const p=await searchParams;const category=typeof p.category==='string'&&desks.some(d=>String(d.id)===p.category)?p.category:'';const page=Math.min(10000,Math.max(1,parseInt(p.page||'1',10)||1));const search=typeof p.q==='string'?p.q.trim().slice(0,120):'';const query=new URLSearchParams();if(category)query.set('category',category);if(p.all==='1')query.set('all','1');if(page>1)query.set('page',String(page));if(search)query.set('q',search);const name=desks.find(c=>String(c.id)===category)?.name;return {title:search?`Search: ${search}`:name?`${name}${page>1?` — Page ${page}`:''}`:p.all==='1'?`All stories${page>1?` — Page ${page}`:''}`:page>1?`Latest stories — Page ${page}`:'Business, innovation and ideas',alternates:{canonical:`/${query.size?'?'+query:''}`},robots:search?{index:false,follow:true}:undefined};}
 export default async function Home({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string;all?:string}>}){
@@ -18,7 +19,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{categor
  const all=p.all==='1';
  const filtered=!!category||!!q||page>1||all;
  return <>
- <div className="editorial-section-head"><h1>{q?`Search: ${q}`:category?categoryName:all?'All stories':'Latest stories'}</h1>{!filtered&&<span className="edition-count">FRESH PERSPECTIVES</span>}</div>
+ {filtered&&<div className="editorial-section-head"><h1>{q?`Search: ${q}`:category?categoryName:all?'All stories':'Latest stories'}</h1></div>}
  <Suspense key={JSON.stringify([category,q,page,all])} fallback={<Loading/>}><StoryFeed category={category} q={q} page={page} filtered={filtered} all={all}/></Suspense>
  {!filtered&&<ReelShelf/>}
  </>;
@@ -32,11 +33,12 @@ async function StoryFeed({category,q,page,filtered,all}:{category:string;q:strin
  const numbers=Array.from(new Set([1,page-1,page,page+1,pages].filter(n=>n>=1&&n<=pages))).sort((a,b)=>a-b);
  return <>
 
+ {!filtered&&<>{lead&&<FeaturedBanner article={lead} selected={!!featured}/>}<div className="editorial-section-head"><h1>Latest stories</h1><span className="edition-count">FRESH PERSPECTIVES</span></div></>}
  {data?.stale&&<p role="status" className="feed-notice">Showing recently published stories while we reconnect to the newsroom. <a href={href(page)}>Refresh ↗</a></p>}
  {!data&&!lead?<div className="empty">Stories are temporarily unavailable. <a href={href(page)}>Try again ↗</a></div>:(filtered?!stories.length:!lead)?<div className="empty editorial-empty"><span className="empty-mark" aria-hidden="true">✳</span><div><strong>{q?"No matching stories.":"The next story is in the making."}</strong>{!q&&<p>New articles coming soon.</p>}</div> {filtered&&<Link href="/?all=1">All stories ↗</Link>}</div>:filtered?<div className="card-grid archive-grid">{stories.map(a=><Story key={a.id} a={a}/>)}</div>:<>
 
- <div className="front-grid">{lead&&<Story a={lead} kind="lead"/>}{stories.length>0&&<aside className="briefs"><div className="section-label"><span className="label-main">THE READING LIST</span><span>THE LATEST / {String(Math.min(4,stories.length)).padStart(2,'0')}</span></div>{stories.slice(0,4).map((a,i)=><Story key={a.id} a={a} kind="brief" index={i}/>)}</aside>}</div>
- {stories.length>4&&<section className="shelf discovery"><div className="shelf-heading"><div><div className="kicker">02 / DISCOVER</div><h2>More stories</h2></div><span>More from the edit ↘</span></div><div className="mixed-grid">{stories.slice(4,6).map(a=><Story key={a.id} a={a} kind="feature"/>)}{stories.slice(6).map(a=><Story key={a.id} a={a}/>)}</div></section>}
+ {stories.length>0&&<div className="front-grid"><Story a={stories[0]} kind="lead" priority={false}/>{stories.length>1&&<aside className="briefs"><div className="section-label"><span className="label-main">THE READING LIST</span><span>THE LATEST / {String(Math.min(4,stories.length-1)).padStart(2,'0')}</span></div>{stories.slice(1,5).map((a,i)=><Story key={a.id} a={a} kind="brief" index={i}/>)}</aside>}</div>}
+ {stories.length>5&&<section className="shelf discovery"><div className="shelf-heading"><div><div className="kicker">02 / DISCOVER</div><h2>More stories</h2></div><span>More from the edit ↘</span></div><div className="mixed-grid">{stories.slice(5,7).map(a=><Story key={a.id} a={a} kind="feature"/>)}{stories.slice(7).map(a=><Story key={a.id} a={a}/>)}</div></section>}
  <DeskSections stories={stories}/><div className="shelf"><Link href="/?all=1">Explore all published stories ↗</Link></div>
  </>}
 
