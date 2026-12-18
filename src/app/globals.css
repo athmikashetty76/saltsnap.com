@@ -76,3 +76,5 @@
 .story-image { position: relative; }
 
 .feed-notice{font-size:.875rem;margin:1rem 0;color:inherit;opacity:.85;line-height:1.5}.feed-notice a{text-decoration:underline;text-underline-offset:3px}
+
+.avatar-fallback{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);font-weight:700;color:inherit;flex-shrink:0}.author-profile strong a{font-size:inherit;color:inherit}.author-profile>div{min-width:0;overflow-wrap:anywhere}.author-corrections{font-size:13px;margin:0 0 16px}.author-corrections a{color:var(--accent)}

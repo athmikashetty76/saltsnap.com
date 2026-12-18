@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Saltsnap Editorial Revalidation
  * Description: Notifies the Next.js editorial frontend when published CMS content changes.
- * Version: 1.0.0
+ * Version: 1.1.0
  */
 if (!defined('ABSPATH')) { exit; }
 function saltsnap_schedule_revalidation() {
@@ -28,3 +28,11 @@ add_action('wp_after_insert_post', function ($id, $post, $update, $before) {
 }, 10, 4);
 add_action('deleted_post', function ($id, $post) { if ($post && in_array($post->post_type,array('post','page','attachment'),true)) { saltsnap_schedule_revalidation(); } }, 10, 2);
 foreach (array('created_term','edited_term','delete_term','profile_update','comment_post','edit_comment','transition_comment_status','deleted_comment') as $hook) { add_action($hook, 'saltsnap_schedule_revalidation', 10, 0); }
+
+// Category assignments can change independently of a post save (REST, bulk edit, quick edit).
+add_action('set_object_terms', function ($object_id, $terms, $tt_ids, $taxonomy) {
+    if ($taxonomy === 'category' && get_post_status($object_id) === 'publish') { saltsnap_schedule_revalidation(); }
+}, 10, 4);
+add_action('deleted_term_relationships', function ($object_id, $tt_ids, $taxonomy) {
+    if ($taxonomy === 'category' && get_post_status($object_id) === 'publish') { saltsnap_schedule_revalidation(); }
+}, 10, 3);
