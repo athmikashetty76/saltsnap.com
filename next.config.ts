@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import {publicCategories,categoryHref} from './src/lib/editorial';
 import {resolveWordPressUrl} from './src/lib/cms-origin';
 
 const cms=resolveWordPressUrl();
@@ -10,7 +11,7 @@ const nextConfig: NextConfig = {
     // Do not redirect to ourselves if an old environment is accidentally reused.
     if (new URL(cms).hostname === 'saltsnap.com' || new URL(cms).hostname === 'www.saltsnap.com') return [];
     return [
-      ...[["business-startups",212],["founder-stories",213],["technology-ai",215],["marketing-branding",214],["real-estate",217]].map(([slug,id])=>({source:`/category/${slug}`,destination:`/?category=${id}`,permanent:true})),
+      ...publicCategories.map(c=>({source:`/category/${c.slug}`,destination:categoryHref(c),permanent:true})),
       { source: '/wp-content/uploads/:path*', destination: `${cms}/wp-content/uploads/:path*`, permanent: true },
       { source: '/wp-json/:path*', destination: `${cms}/wp-json/:path*`, permanent: false },
       { source: '/wp-admin/:path*', destination: `${cms}/wp-admin/:path*`, permanent: false },

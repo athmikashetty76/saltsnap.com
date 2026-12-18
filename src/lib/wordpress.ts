@@ -3,6 +3,7 @@ import { cache } from 'react';
 import {editorialCategoryIds} from './editorial';
 import { unstable_cache } from 'next/cache';
 import snapshot from './wordpress-snapshot.json';
+import permalinkSnapshot from './permalink-snapshot.json';
 import {resolveWordPressUrl} from './cms-origin';
 
 export type Term = { id: number; name: string; slug: string; taxonomy?: string };
@@ -90,7 +91,10 @@ export const getArticle=cache(async(slug:string):Promise<Article|null>=>{
   }
 });
 export const getCategories = cache(unstable_cache(async () => { const out:Term[]=[];let pages=1;for(let page=1;page<=pages;page++){const r=await request(`categories?per_page=100&hide_empty=true&orderby=name&order=asc&page=${page}`);if(!r.ok)throw new Error(`WordPress categories: ${r.status}`);pages=Number(r.headers.get('X-WP-TotalPages')||1);out.push(...await r.json());}return out; },[base,'categories-v2'],{revalidate:300,tags:['wordpress']}));
-export const getArticleSitemap = unstable_cache(async function getArticleSitemap() { const out:{slug:string;modified:string;yoast_head_json?:WPPost['yoast_head_json']}[]=[]; let pages=1; for(let p=1;p<=pages;p++){const r=await request(`posts?status=publish&per_page=100&page=${p}&_fields=slug,modified,yoast_head_json.robots`);if(!r.ok)throw new Error(`WordPress sitemap: ${r.status}`);pages=Number(r.headers.get('X-WP-TotalPages')||1);out.push(...await r.json());}return out.filter(a=>a.yoast_head_json?.robots?.index!=='noindex'); },[base,'article-sitemap-v1'],{revalidate:300,tags:['wordpress']});
+const loadArticleSitemap = unstable_cache(async function getArticleSitemap() { const out:PermalinkEntry[]=[]; let pages=1; for(let p=1;p<=pages;p++){const r=await request(`posts?status=publish&per_page=100&page=${p}&_fields=id,slug,modified,categories,yoast_head_json.robots`);if(!r.ok)throw new Error(`WordPress sitemap: ${r.status}`);pages=Number(r.headers.get('X-WP-TotalPages')||1);out.push(...await r.json());}return out.filter(a=>a.yoast_head_json?.robots?.index!=='noindex'); },[base,'article-sitemap-v2'],{revalidate:300,tags:['wordpress']});
+type PermalinkEntry={id:number;slug:string;modified:string;categories?:number[];yoast_head_json?:WPPost['yoast_head_json']};
+function cachedPermalinks():PermalinkEntry[]{return base==='https://articles.saltsnap.com'&&Date.now()-Date.parse(permalinkSnapshot.capturedAt)<snapshotMaxAge?permalinkSnapshot.posts:[];}
+export async function getArticleSitemap(){try{return await loadArticleSitemap();}catch(error){const cached=cachedPermalinks();if(!canUseFallback(error)||!cached.length)throw error;return cached.filter(a=>a.yoast_head_json?.robots?.index!=='noindex');}}
 export function articleDate(date:string) { return new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(date)); }
 
 export async function getPages(){const out:WPPost[]=[];let pages=1;for(let p=1;p<=pages;p++){const r=await request(`pages?per_page=100&page=${p}&_fields=id,slug,title,excerpt,modified`);if(!r.ok)throw new Error(`WordPress pages: ${r.status}`);pages=Number(r.headers.get('X-WP-TotalPages')||1);out.push(...await r.json());}return out;}
@@ -147,3 +151,13 @@ export async function getPublicMenuLinks(){const id=process.env.WORDPRESS_MENU_I
 
 
 export function authorHref(a:BylineAuthor){return a.termId>0?`/authors/term-${a.termId}/`:a.id>0?`/authors/${a.id}/`:null;}
+
+export const getArticleById=cache(async(id:number)=>{
+ if(!Number.isSafeInteger(id)||id<1)return null;
+ try{const r=await request(`posts/${id}?_fields=id,slug,status,categories`);
+ if(r.status===404||r.status===403||r.status===401)return null;
+ if(!r.ok)throw new CMSResponseError(r.status,'article permalink');
+ const p:{slug:string;status:string;categories:number[]}=await r.json();
+ return p.status==='publish'&&p.slug?{slug:p.slug,categories:(p.categories||[]).map(id=>({id}))}:null;
+ }catch(error){if(!canUseFallback(error))throw error;const p=cachedPermalinks().find(p=>p.id===id);if(!p)throw error;return {slug:p.slug,categories:(p.categories||[]).map(id=>({id}))};}
+});

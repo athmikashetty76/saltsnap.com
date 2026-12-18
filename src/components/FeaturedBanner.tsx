@@ -1,9 +1,10 @@
 import Link from 'next/link';
+import {articleHref} from '@/lib/editorial';
 import {StoryImage} from '@/components/Story';
 import type {Article} from '@/lib/wordpress';
 
 export function FeaturedBanner({article,selected}:{article:Article;selected:boolean}){
- const href=`/articles/${article.slug}/`;
+ const href=articleHref(article);
  const category=article.categories.find(c=>c.slug!=='featured')?.name;
  return <section className="featured-banner" aria-labelledby="featured-title">
    <div className="featured-banner-media">

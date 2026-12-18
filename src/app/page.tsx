@@ -1,23 +1,31 @@
 import Link from 'next/link';
 import type {Metadata} from 'next';
-import {permanentRedirect} from 'next/navigation';
+import {notFound,permanentRedirect} from 'next/navigation';
 import {Suspense} from 'react';
 import Loading from '@/components/StoryFeedLoading';
 import ReelShelf from '@/components/ReelShelf';
-import {getArticles,getFeatured,selectLead,type Article} from '@/lib/wordpress';
-import {desks} from '@/lib/editorial';
+import {getArticles,getFeatured,getArticleById,selectLead,type Article} from '@/lib/wordpress';
+import {desks,publicCategories,categoryHref,articleHref} from '@/lib/editorial';
 import {Story} from '@/components/Story';
 import {FeaturedBanner} from '@/components/FeaturedBanner';
 export const revalidate=300;
-export async function generateMetadata({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string;all?:string}>}):Promise<Metadata>{const p=await searchParams;const category=typeof p.category==='string'&&desks.some(d=>String(d.id)===p.category)?p.category:'';const page=Math.min(10000,Math.max(1,parseInt(p.page||'1',10)||1));const search=typeof p.q==='string'?p.q.trim().slice(0,120):'';const query=new URLSearchParams();if(category)query.set('category',category);if(p.all==='1')query.set('all','1');if(page>1)query.set('page',String(page));if(search)query.set('q',search);const name=desks.find(c=>String(c.id)===category)?.name;return {title:search?`Search: ${search}`:name?`${name}${page>1?` — Page ${page}`:''}`:p.all==='1'?`All stories${page>1?` — Page ${page}`:''}`:page>1?`Latest stories — Page ${page}`:'Business, innovation and ideas',alternates:{canonical:`/${query.size?'?'+query:''}`},robots:search?{index:false,follow:true}:undefined};}
-export default async function Home({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string;all?:string}>}){
+export async function generateMetadata({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string;all?:string;p?:string}>}):Promise<Metadata>{const p=await searchParams;const category=typeof p.category==='string'&&desks.some(d=>String(d.id)===p.category)?p.category:'';const page=Math.min(10000,Math.max(1,parseInt(p.page||'1',10)||1));const search=typeof p.q==='string'?p.q.trim().slice(0,120):'';const query=new URLSearchParams();if(category)query.set('category',category);if(p.all==='1')query.set('all','1');if(page>1)query.set('page',String(page));if(search)query.set('q',search);const name=desks.find(c=>String(c.id)===category)?.name;return {title:search?`Search: ${search}`:name?`${name}${page>1?` — Page ${page}`:''}`:p.all==='1'?`All stories${page>1?` — Page ${page}`:''}`:page>1?`Latest stories — Page ${page}`:'Business, innovation and ideas',alternates:{canonical:`/${query.size?'?'+query:''}`},robots:search?{index:false,follow:true}:undefined};}
+export default async function Home({searchParams}:{searchParams:Promise<{category?:string;q?:string;page?:string;all?:string;p?:string}>}){
  const p=await searchParams;
+ if(typeof p.p==='string'&&/^\d+$/.test(p.p)){
+  const a=await getArticleById(Number(p.p));
+  if(a)permanentRedirect(articleHref(a));
+  // Unknown legacy post IDs are genuine missing resources.
+  notFound();
+ }
  const category=typeof p.category==='string'&&desks.some(d=>String(d.id)===p.category)?p.category:'';
  const desk=desks.find(d=>String(d.id)===category);
  const categoryName=desk?.name||'Category stories';
  const q=typeof p.q==='string'?p.q.trim().slice(0,120):'';
  const page=Math.min(10000,Math.max(1,Number.parseInt(p.page||'1',10)||1));
  const all=p.all==='1';
+ const requested=publicCategories.find(c=>String(c.id)===p.category);
+ if(requested){const query=new URLSearchParams();if(page>1)query.set('page',String(page));if(q)query.set('q',q);permanentRedirect(categoryHref(requested)+(query.size?'?'+query:''));}
  if(all&&!category&&!q)permanentRedirect(page>1?`/articles/?page=${page}`:'/articles/');
  const filtered=!!category||!!q||page>1||all;
  return <>
@@ -52,5 +60,5 @@ async function StoryFeed({category,q,page,filtered,all}:{category:string;q:strin
 // Reuse the homepage feed; do not fan out to five additional CMS requests per visitor.
 function DeskSections({stories}:{stories:Article[]}) {
   const sections=desks.map(d=>({...d,articles:stories.filter(a=>a.categories.some(c=>c.id===d.id)).slice(0,4)})).filter(s=>s.articles.length);
-  return <>{sections.map((s,i)=><section key={s.id} className="shelf desk-shelf"><div className="shelf-heading"><div><div className="kicker">THE DESKS / {String(i+1).padStart(2,'0')}</div><h2>{s.name}</h2></div><Link href={`/?category=${s.id}`} prefetch={false}>Explore desk ↗</Link></div><div className={`desk-grid ${s.articles.length===1?"single-desk":""}`}><Story a={s.articles[0]} kind="feature"/>{s.articles.length>1&&<div className="desk-briefs">{s.articles.slice(1).map((a,j)=><Story key={a.id} a={a} kind="brief" index={j}/>)}</div>}</div></section>)}</>;
+  return <>{sections.map((s,i)=><section key={s.id} className="shelf desk-shelf"><div className="shelf-heading"><div><div className="kicker">THE DESKS / {String(i+1).padStart(2,'0')}</div><h2>{s.name}</h2></div><Link href={categoryHref(s)} prefetch={false}>Explore desk ↗</Link></div><div className={`desk-grid ${s.articles.length===1?"single-desk":""}`}><Story a={s.articles[0]} kind="feature"/>{s.articles.length>1&&<div className="desk-briefs">{s.articles.slice(1).map((a,j)=><Story key={a.id} a={a} kind="brief" index={j}/>)}</div>}</div></section>)}</>;
 }
