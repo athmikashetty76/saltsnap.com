@@ -4,6 +4,7 @@ export const publicCategories=[...desks,...historicalDesks];
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://saltsnap.com').replace(/\/$/,'');
 export const siteDescription = 'Fresh perspectives on business, startups, founders, technology and AI, marketing, branding and real estate.';
 export const homeTitle = 'SaltSnap — Business, Innovation & Ideas';
+export const socialPreviewImage = {url:siteUrl+'/logo/social-preview.jpg',width:800,height:800,alt:'SaltSnap logo',type:'image/jpeg'};
 export const editorialCategoryIds = desks.map(d=>d.id).join(',');
 export function resolveDesks(){return desks;}
 export function categoryBySlug(slug:string){return publicCategories.find(c=>c.slug===slug);}

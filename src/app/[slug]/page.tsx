@@ -1,7 +1,7 @@
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {getArticle,getPage,getArticles} from '@/lib/wordpress';
-import {categoryBySlug,categoryHref,articleHref} from '@/lib/editorial';
+import {categoryBySlug,categoryHref,articleHref,siteUrl,socialPreviewImage} from '@/lib/editorial';
 import {sharedPageUrl} from '@/lib/policies';
 import {Story} from '@/components/Story';
 import {pageNumber} from '@/components/ArchiveNav';
@@ -12,7 +12,11 @@ export async function generateMetadata({params,searchParams}:Props):Promise<Meta
  if(!category)return {};
  const p=await searchParams;const page=pageNumber(p.page);
  const q=typeof p.q==='string'?p.q.trim().slice(0,120):'';
- return {title:`${category.name}${page>1?` — Page ${page}`:''}`,description:`Explore Saltsnap stories about ${category.name}.`,alternates:{canonical:categoryHref(category)+(page>1?`?page=${page}`:'')},robots:q?{index:false,follow:true}:undefined};
+ const title=`${category.name}${page>1?` — Page ${page}`:''}`;
+ const descriptions:Record<string,string>={'business-startups':'Explore stories on business, startups, entrepreneurship and innovation.','founder-stories':'Meet the founders behind businesses, bold ideas and entrepreneurial journeys.','technology-ai':'Explore the latest stories on technology, artificial intelligence and innovation.','marketing-branding':'Explore stories on marketing, branding, creative strategy and campaigns.','real-estate':'Explore stories on real estate, property trends and the changing market.'};
+ const description=descriptions[category.slug]||`Explore SaltSnap stories about ${category.name}.`;
+ const canonical=categoryHref(category)+(page>1?`?page=${page}`:'');
+ return {title,description,alternates:{canonical},robots:q?{index:false,follow:true}:undefined,openGraph:{type:'website',siteName:'SaltSnap',title:`${title} | SaltSnap`,description,url:siteUrl+canonical,images:[socialPreviewImage]},twitter:{card:'summary',title:`${title} | SaltSnap`,description,images:[socialPreviewImage.url]}};
 }
 export default async function Legacy({params,searchParams}:Props){
  const {slug}=await params;
