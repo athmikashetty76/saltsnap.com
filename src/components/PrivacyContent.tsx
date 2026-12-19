@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type Props = { privacyPath: string; publication: boolean };
 
 const email = <a href="mailto:hello@saltsnap.com">hello@saltsnap.com</a>;
@@ -21,10 +23,10 @@ export function PrivacyContent({ publication }: Pick<Props, "publication">) {
     </section>
     <section><h2>4. Cookies and similar technologies</h2>
       <p>Cookies, local storage, pixels, web beacons and comparable technologies may be used for site functionality, preferences, security, embedded content and, where enabled, measurement or advertising. Our websites remember your selected light or dark appearance using browser local storage.</p>
-      <p>See our <a href="/cookie-policy/">Cookie Policy</a> for purposes, third-party technologies and available choices. We will seek consent for non-essential technologies where required by applicable law.</p>
+      <p>See our <Link href="/cookie-policy/">Cookie Policy</Link> for purposes, third-party technologies and available choices. We will seek consent for non-essential technologies where required by applicable law.</p>
     </section>
     <section><h2>5. Google Analytics and measurement</h2>
-      <p>If Google Analytics or another measurement service is enabled, it may collect information such as device and browser details, approximate location, pages visited, interactions and identifiers to help us understand site usage. Such services are subject to their configuration, applicable consent requirements and their providers' policies.</p>
+      <p>If Google Analytics or another measurement service is enabled, it may collect information such as device and browser details, approximate location, pages visited, interactions and identifiers to help us understand site usage. Such services are subject to their configuration, applicable consent requirements and their providers’ policies.</p>
       <p>See the {googlePrivacy} and <a href="https://tools.google.com/dlpage/gaoptout">Google Analytics opt-out browser add-on</a>. Describing this possible use does not mean analytics is currently enabled on these websites.</p>
     </section>
     <section><h2>6. Google AdSense and advertising</h2>
@@ -51,7 +53,7 @@ export function PrivacyContent({ publication }: Pick<Props, "publication">) {
       <p>To exercise a right, email {email} with the subject “Privacy Request”. Please identify the website and the nature of your request. We may ask for proportionate verification of identity and will respond within applicable time limits. Certain requests may be limited by legal obligations, the rights of others or lawful editorial and recordkeeping needs. Withdrawal does not invalidate earlier lawful processing.</p>
     </section>
     <section><h2>12. Children’s privacy</h2>
-      <p>Our public websites are intended for general audiences and are not designed to solicit personal information directly from children. Where we process children's personal data, including for editorial or production work, we will follow applicable legal requirements for parental or guardian consent and other protections. If you believe a child has provided information improperly, contact us so we can review it.</p>
+      <p>Our public websites are intended for general audiences and are not designed to solicit personal information directly from children. Where we process children’s personal data, including for editorial or production work, we will follow applicable legal requirements for parental or guardian consent and other protections. If you believe a child has provided information improperly, contact us so we can review it.</p>
     </section>
     <section><h2>13. External websites, embeds and social media</h2>
       <p>Articles and videos may link to or embed third-party content, including YouTube, Instagram, Google Drive and other platforms. Their servers may receive your IP address and device information or use cookies when content loads or is played. Those platforms are governed by their own privacy policies, which we encourage you to review. We do not control their independent processing.</p>
@@ -62,7 +64,7 @@ export function PrivacyContent({ publication }: Pick<Props, "publication">) {
       <p>Read our <a href="https://about.saltsnap.com/editorial-policy/">Editorial Policy</a> and <a href="https://about.saltsnap.com/corrections-policy/">Corrections Policy</a>.</p>
     </section>
     <section><h2>15. Automated processing and browser preferences</h2>
-      <p>We may use automated tools to operate the site, return search results, detect spam or support editorial workflows. If we introduce automated processing that materially affects individuals, we will provide relevant information and safeguards as required. Advertising and measurement preferences can be managed using the tools described in the <a href="/cookie-policy/">Cookie Policy</a>.</p>
+      <p>We may use automated tools to operate the site, return search results, detect spam or support editorial workflows. If we introduce automated processing that materially affects individuals, we will provide relevant information and safeguards as required. Advertising and measurement preferences can be managed using the tools described in the <Link href="/cookie-policy/">Cookie Policy</Link>.</p>
     </section>
     <section><h2>16. Contact, grievances and applicable law</h2>
       <p>For privacy questions, complaints and requests, contact Saltsnap Media Private Limited at {email}. Please use “Privacy Request” or “Privacy Grievance” in the subject so we can route the matter appropriately. You can also use our <a href="https://about.saltsnap.com/contact/">contact page</a>.</p>
@@ -70,14 +72,14 @@ export function PrivacyContent({ publication }: Pick<Props, "publication">) {
     </section>
     <section><h2>17. Changes to this policy</h2>
       <p>We may revise this policy as our websites, services or legal requirements change. The updated date will appear on the policy page. Where required, we will provide further notice or obtain renewed consent.</p>
-      <p>Related: <a href="/cookie-policy/">Cookie Policy</a> · <a href="https://about.saltsnap.com/terms/">Terms &amp; Conditions</a></p>
+      <p>Related: <Link href="/cookie-policy/">Cookie Policy</Link> · <a href="https://about.saltsnap.com/terms/">Terms &amp; Conditions</a></p>
     </section>
   </>;
 }
 
 export function CookieContent({ privacyPath }: Props) {
   return <>
-    <section><h2>What this policy covers</h2><p>This Cookie Policy applies to saltsnap.com and about.saltsnap.com. It explains how Saltsnap Media Private Limited uses cookies and similar technologies such as browser storage, pixels and web beacons. Read it with our <a href={privacyPath}>Privacy Policy</a>.</p></section>
+    <section><h2>What this policy covers</h2><p>This Cookie Policy applies to saltsnap.com and about.saltsnap.com. It explains how Saltsnap Media Private Limited uses cookies and similar technologies such as browser storage, pixels and web beacons. Read it with our <Link href={privacyPath}>Privacy Policy</Link>.</p></section>
     <section><h2>Essential functions and preferences</h2><p>Our sites use browser local storage to remember your light or dark theme preference (the keys are “saltsnap-theme” on the publication and “theme” on the company website). These preferences persist until changed or cleared. Website infrastructure may also use necessary technologies to provide security and core functionality.</p></section>
     <section><h2>Third-party content</h2><p>Embedded videos or media from YouTube, Instagram, Google Drive and other services may use their own cookies or similar technologies when loaded or played. See their respective privacy policies and settings. Some embeds are loaded only after you choose to play them.</p></section>
     <section><h2>Analytics and advertising, if enabled</h2><p>Measurement tools such as Google Analytics may use cookies and identifiers to understand visits and interactions. Google AdSense and other advertising vendors may use cookies, pixels, IP addresses or other identifiers to show and measure ads, including personalized ads where permitted. These categories are conditional on the service being enabled; this notice does not establish that those technologies are currently deployed.</p><p>See {googlePartners} and the {googlePrivacy}. We will obtain consent for non-essential technologies where required.</p></section>
