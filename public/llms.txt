@@ -1,0 +1,39 @@
+# Saltsnap
+
+> Saltsnap is a digital publication focused on business, startups, founders, technology, marketing and real estate. Saltsnap Media Private Limited also operates a company website for its creative, marketing and business services.
+
+The editorial publication is at https://saltsnap.com/. Company information, services and brand work are at https://about.saltsnap.com/. These are distinct websites operated under the Saltsnap brand.
+
+## Publication
+
+- [The Edit](https://saltsnap.com/): Editorial homepage and featured stories.
+- [All stories](https://saltsnap.com/articles/): Article archive.
+- [Business & Startups](https://saltsnap.com/business-startups/): Business and startup coverage.
+- [Founder Stories](https://saltsnap.com/founder-stories/): Founders and entrepreneurial journeys.
+- [Technology & AI](https://saltsnap.com/technology-ai/): Technology, artificial intelligence and innovation.
+- [Marketing & Branding](https://saltsnap.com/marketing-branding/): Marketing and brand strategy.
+- [Real Estate](https://saltsnap.com/real-estate/): Property and real estate coverage.
+- [Authors](https://saltsnap.com/authors/): Published author directory.
+
+## Company and services
+
+- [About Saltsnap](https://about.saltsnap.com/about/): Company information.
+- [Services](https://about.saltsnap.com/services/): Marketing, creative production, consulting and related services.
+- [Our Work](https://about.saltsnap.com/work/): Original series and brand work.
+- [Creators](https://about.saltsnap.com/creators/): Creator profiles.
+- [Saltsnap CRM](https://about.saltsnap.com/crm/): Marketing technology product information.
+- [Contact](https://about.saltsnap.com/contact/): Company enquiries.
+
+## Editorial and privacy policies
+
+- [Editorial Policy](https://about.saltsnap.com/editorial-policy/)
+- [Corrections Policy](https://about.saltsnap.com/corrections-policy/)
+- [Sponsored Content Policy](https://about.saltsnap.com/sponsored-content-policy/)
+- [Publication Privacy Policy](https://saltsnap.com/privacy-policy/)
+- [Company Privacy Policy](https://about.saltsnap.com/privacy/)
+- [Cookie Policy](https://saltsnap.com/cookie-policy/)
+- [Terms & Conditions](https://about.saltsnap.com/terms/)
+
+When referencing Saltsnap editorial material, use the original article URL, byline and publication date where available. Distinguish sponsored or promotional content from independent editorial reporting. Check the original article for updates or corrections.
+
+Contact: hello@saltsnap.com
